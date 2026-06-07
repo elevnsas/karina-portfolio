@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Karina</title>
+
+  <!-- Favicon: yellow K on black -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='24' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='700' fill='%23F0E040'>K</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --yellow: #F0E040;
+      --white:  #ffffff;
+      --black:  #000000;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Remove tap delay on all interactive elements */
+    a, button, [data-page], .project-card, .masonry-item,
+    .home-gallery-item, .back-btn, .view-all-btn {
+      touch-action: manipulation;
+    }
+
+    /* ── Page switching ──────────────────────── */
+    .page { display: none; }
+    .page.active {
+      display: block;
+      animation: pageIn 0.42s ease forwards;
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .gallery-view { display: none; }
+    .gallery-view.active {
+      display: block;
+      animation: pageIn 0.35s ease forwards;
+    }
+
+    /* ── Nav ─────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 26px 60px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--yellow);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 40px;
+    }
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover  { opacity: 0.9; }
+    .nav-links a.active { opacity: 1; color: var(--yellow); }
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 12px; /* larger tap target: 48px total */
+      margin: -12px;
+      z-index: 600;
+      touch-action: manipulation;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 26px; height: 1.5px;
+      background: var(--white);
+    }
+
+    /* ── Shared section styles ───────────────── */
+    .page-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      opacity: 0.38;
+      margin-bottom: 10px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .page-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--yellow);
+    }
+    .page-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.42;
+      padding-bottom: 4px;
+    }
+
+    /* ── Footer ──────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 44px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--yellow);
+      letter-spacing: 0.02em;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      opacity: 0.28;
+    }
+
+    /* ════════════════════════════════════════════
+       HOME PAGE
+    ════════════════════════════════════════════ */
+
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh; /* iOS Safari: excludes browser chrome */
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=80&auto=format&fit=crop') center / cover no-repeat;
+      filter: grayscale(100%);
+      transform: scale(1.04);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px;
+    }
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(5rem, 14vw, 11rem);
+      color: var(--yellow);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .hero-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.7rem, 1.6vw, 0.9rem);
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-top: 18px;
+    }
+    .hero-divider {
+      width: 36px;
+      height: 1px;
+      background: rgba(255,255,255,0.35);
+      margin: 26px auto 0;
+    }
+    .scroll-cue {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .scroll-cue span {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+    .scroll-cue-line {
+      width: 1px; height: 38px;
+      background: rgba(255,255,255,0.35);
+      animation: scrollPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50%       { opacity: 0.8; transform: scaleY(0.55); }
+    }
+
+    /* Intro */
+    .home-intro {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 96px 32px 80px;
+      text-align: center;
+    }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      opacity: 0.38;
+      margin-bottom: 20px;
+    }
+    .home-intro p {
+      font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+      line-height: 1.92;
+      opacity: 0.72;
+    }
+
+    /* Home gallery preview */
+    .home-gallery {
+      padding: 0 60px 120px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .home-gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 32px 0 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .home-gallery-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--yellow);
+    }
+    .view-all-btn {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .view-all-btn:hover { opacity: 1; }
+    .home-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .home-gallery-item {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .home-gallery-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%);
+      transition: transform 0.6s ease, filter 0.4s ease;
+      display: block;
+    }
+    .home-gallery-item:hover img { transform: scale(1.04); filter: grayscale(70%); }
+    .home-gallery-item-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0);
+      transition: background 0.4s ease;
+    }
+    .home-gallery-item:hover .home-gallery-item-overlay { background: rgba(0,0,0,0.18); }
+
+    /* ════════════════════════════════════════════
+       GALLERY PAGE
+    ════════════════════════════════════════════ */
+
+    .gallery-page-header {
+      padding: 148px 60px 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .gallery-page-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Projects grid */
+    .projects-body {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 52px 60px 100px;
+    }
+    .projects-count {
+      font-size: 0.66rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.28;
+      margin-bottom: 32px;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .project-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .project-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%);
+      transition: transform 0.65s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+      display: block;
+    }
+    .project-card:hover img { transform: scale(1.06); filter: grayscale(50%); }
+    .project-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.08) 55%, transparent 100%);
+      transition: background 0.35s ease;
+    }
+    .project-card:hover .project-card-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.22) 55%, transparent 100%);
+    }
+    .project-card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 22px;
+    }
+    .project-card-names {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      color: var(--yellow);
+    }
+    .project-card-meta {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .project-card-cta {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      width: 38px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .project-card:hover .project-card-cta { opacity: 1; transform: scale(1); }
+    .project-card-cta svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 1.5; fill: none; }
+
+    /* Project detail */
+    .detail-body {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 60px 100px;
+    }
+    .detail-header {
+      padding: 44px 0 36px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .back-btn {
+      background: none; border: none;
+      cursor: pointer; color: var(--white);
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem; letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.4; transition: opacity 0.2s; padding: 0;
+    }
+    .back-btn:hover { opacity: 1; }
+    .back-btn svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 1.5; fill: none; }
+    .detail-title-wrap { text-align: right; }
+    .detail-project-label {
+      font-size: 0.63rem; letter-spacing: 0.22em;
+      text-transform: uppercase; opacity: 0.3; margin-bottom: 6px;
+    }
+    .detail-project-names {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      letter-spacing: -0.01em; line-height: 1;
+      color: var(--yellow);
+    }
+    .detail-project-meta {
+      font-size: 0.68rem; letter-spacing: 0.16em;
+      text-transform: uppercase; opacity: 0.36; margin-top: 8px;
+    }
+
+    /* Masonry */
+    .masonry { columns: 3; column-gap: 10px; }
+    .masonry-item {
+      break-inside: avoid; margin-bottom: 10px;
+      position: relative; overflow: hidden; cursor: pointer;
+    }
+    .masonry-item img {
+      width: 100%; display: block;
+      filter: grayscale(100%);
+      transition: transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+    }
+    .masonry-item:hover img { transform: scale(1.04); filter: grayscale(55%); }
+    .masonry-item-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0); transition: background 0.35s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .masonry-item:hover .masonry-item-overlay { background: rgba(0,0,0,0.2); }
+    .expand-icon {
+      opacity: 0; transform: scale(0.7);
+      transition: opacity 0.3s, transform 0.3s;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .expand-icon svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 1.5; }
+    .masonry-item:hover .expand-icon { opacity: 1; transform: scale(1); }
+
+    /* ════════════════════════════════════════════
+       ABOUT PAGE
+    ════════════════════════════════════════════ */
+
+    .about-header {
+      padding: 148px 60px 64px;
+      max-width: 1240px; margin: 0 auto;
+    }
+    .about-divider {
+      max-width: 1240px; margin: 0 auto; padding: 0 60px;
+    }
+    .about-divider hr { border: none; border-top: 1px solid rgba(255,255,255,0.1); }
+    .bio-section {
+      max-width: 1240px; margin: 0 auto;
+      padding: 80px 60px 96px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 80px; align-items: start;
+    }
+    .bio-portrait-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 22px;
+      position: sticky; top: 120px;
+    }
+    .bio-portrait {
+      width: 280px; height: 280px;
+      border-radius: 50%; object-fit: cover;
+      filter: grayscale(100%); display: block;
+    }
+    .bio-portrait-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.4rem;
+      letter-spacing: 0.01em; text-align: center;
+      color: var(--yellow);
+    }
+    .bio-portrait-role {
+      font-size: 0.65rem; letter-spacing: 0.22em;
+      text-transform: uppercase; opacity: 0.35;
+      text-align: center; margin-top: -14px;
+    }
+    .bio-text { padding-top: 6px; }
+    .bio-intro {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+      line-height: 1.6; opacity: 0.75; margin-bottom: 34px;
+    }
+    .bio-text p {
+      font-size: clamp(0.95rem, 1.6vw, 1.06rem);
+      line-height: 1.92; opacity: 0.7;
+    }
+    .bio-text p + p { margin-top: 26px; }
+    .bio-stats {
+      display: flex; gap: 52px;
+      margin-top: 52px; padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+    }
+    .bio-stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 2.8rem;
+      line-height: 1; color: var(--yellow);
+    }
+    .bio-stat-label {
+      font-size: 0.63rem; letter-spacing: 0.2em;
+      text-transform: uppercase; opacity: 0.32; margin-top: 6px;
+    }
+
+    /* Testimonial */
+    .testimonial-section {
+      padding: 88px 60px 112px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+      max-width: 900px; margin: 0 auto;
+    }
+    .testimonial-mark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 6rem; line-height: 0.5;
+      color: var(--yellow); opacity: 0.18;
+      display: block; margin-bottom: 36px;
+      user-select: none;
+    }
+    .testimonial-quote {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.3rem, 2.8vw, 2.1rem);
+      line-height: 1.7; opacity: 0.85;
+    }
+    .testimonial-attribution {
+      margin-top: 40px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+    }
+    .testimonial-line {
+      width: 28px; height: 1px;
+      background: rgba(255,255,255,0.25);
+      margin-bottom: 18px;
+    }
+    .testimonial-name {
+      font-size: 0.7rem; letter-spacing: 0.22em;
+      text-transform: uppercase; opacity: 0.5;
+    }
+    .testimonial-event {
+      font-size: 0.64rem; letter-spacing: 0.18em;
+      text-transform: uppercase; opacity: 0.24;
+    }
+
+    /* ════════════════════════════════════════════
+       CONTACT PAGE
+    ════════════════════════════════════════════ */
+
+    .contact-page-header {
+      padding: 148px 60px 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .contact-page-header-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .contact-body {
+      max-width: 1240px; margin: 0 auto;
+      padding: 72px 60px 120px;
+    }
+    .contact-intro-line {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      opacity: 0.55; margin-bottom: 52px; display: block;
+    }
+    .contact-email {
+      display: inline-block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      color: var(--yellow);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      border-bottom: 2px solid rgba(240,224,64,0.25);
+      padding-bottom: 4px;
+      transition: border-color 0.2s;
+      margin-bottom: 72px;
+    }
+    .contact-email:hover { border-color: rgba(240,224,64,0.7); }
+    .contact-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 40px;
+      max-width: 700px;
+    }
+    .contact-detail { padding-right: 40px; }
+    .contact-detail-label {
+      font-size: 0.63rem; letter-spacing: 0.22em;
+      text-transform: uppercase; opacity: 0.28;
+      margin-bottom: 8px; display: block;
+    }
+    .contact-detail-value { font-size: 0.9rem; opacity: 0.72; }
+
+    /* ════════════════════════════════════════════
+       LIGHTBOX
+    ════════════════════════════════════════════ */
+
+    .lightbox {
+      position: fixed; inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.96);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+      overscroll-behavior: contain; /* prevent scroll-through on iOS */
+      -webkit-overflow-scrolling: touch;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 80px;
+    }
+    .lightbox-img {
+      max-width: 100%; max-height: calc(100vh - 160px);
+      object-fit: contain; filter: grayscale(100%);
+      opacity: 0; transform: scale(0.96);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: block;
+    }
+    .lightbox.open .lightbox-img { opacity: 1; transform: scale(1); }
+    .lightbox-close {
+      position: fixed; top: 26px; right: 32px;
+      background: none; border: none; cursor: pointer; padding: 8px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0.6; transition: opacity 0.2s, transform 0.25s;
+    }
+    .lightbox-close:hover { opacity: 1; transform: rotate(90deg); }
+    .lightbox-close svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 1.5; }
+    .lightbox-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      background: none;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 50%;
+      width: 52px; height: 52px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0.45;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .lightbox-arrow:hover { opacity: 1; border-color: rgba(255,255,255,0.6); }
+    .lightbox-arrow svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 1.5; fill: none; }
+    .lightbox-prev { left: 24px; }
+    .lightbox-next { right: 24px; }
+    .lightbox-counter {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      font-size: 0.66rem; letter-spacing: 0.2em; opacity: 0.32; white-space: nowrap;
+    }
+    .lightbox-project-label {
+      position: fixed; top: 32px; left: 50%; transform: translateX(-50%);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+      font-size: 1rem; opacity: 0.4; white-space: nowrap; letter-spacing: 0.02em;
+    }
+
+    /* ════════════════════════════════════════════
+       SCROLL-TO-TOP BUTTON
+    ════════════════════════════════════════════ */
+
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 36px; right: 36px;
+      z-index: 400;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s ease;
+    }
+    .scroll-top-btn.visible {
+      opacity: 1; pointer-events: all; transform: translateY(0);
+    }
+    .scroll-top-btn:hover {
+      background: var(--yellow);
+      transform: translateY(-3px);
+    }
+    .scroll-top-btn svg {
+      width: 18px; height: 18px;
+      stroke: var(--black); stroke-width: 2; fill: none;
+    }
+
+    /* ════════════════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════════════════ */
+
+    /* Hero hidden base state */
+    .hero-name, .hero-tagline, .hero-divider { opacity: 0; }
+    .scroll-cue { opacity: 0; }
+
+    .hero-play .hero-name {
+      animation: heroUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+    .hero-play .hero-tagline {
+      animation: heroUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    }
+    .hero-play .hero-divider {
+      animation: heroFade 1s ease 0.64s both;
+    }
+    .hero-play .scroll-cue {
+      animation: heroScrollCue 1.1s ease 1.05s both;
+    }
+    @keyframes heroUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroFade {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes heroScrollCue {
+      from { opacity: 0; } to { opacity: 0.45; }
+    }
+
+    /* Scroll-triggered fade-up */
+    .scroll-anim {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .scroll-anim.in-view { opacity: 1; transform: translateY(0); }
+
+    /* Restore intended lower opacities after animating in */
+    .page-label.in-view,
+    .section-label.in-view        { opacity: 0.38; }
+    .page-tagline.in-view         { opacity: 0.42; }
+    .projects-count.in-view       { opacity: 0.28; }
+    .home-intro p.in-view         { opacity: 0.72; }
+    .bio-text p.in-view           { opacity: 0.70; }
+    .bio-intro.in-view            { opacity: 0.75; }
+    .testimonial-quote.in-view    { opacity: 0.85; }
+    .contact-intro-line.in-view   { opacity: 0.55; }
+    .detail-project-label.in-view { opacity: 0.30; }
+    .detail-project-meta.in-view  { opacity: 0.36; }
+    .back-btn.in-view             { opacity: 0.40; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-anim { opacity: 1; transform: none; transition: none; }
+      .hero-name, .hero-tagline, .hero-divider, .scroll-cue { opacity: 1; }
+      .hero-play .hero-name,
+      .hero-play .hero-tagline,
+      .hero-play .hero-divider,
+      .hero-play .scroll-cue { animation: none; }
+    }
+
+    /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+
+    @media (max-width: 1024px) {
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+      .masonry { columns: 2; }
+    }
+
+    @media (max-width: 860px) {
+      .bio-section {
+        grid-template-columns: 1fr;
+        gap: 44px; padding: 60px 40px 80px;
+      }
+      .bio-portrait-wrap {
+        position: static;
+        flex-direction: row; align-items: center; gap: 28px;
+      }
+      .bio-portrait { width: 120px; height: 120px; flex-shrink: 0; }
+      .bio-portrait-name, .bio-portrait-role { text-align: left; }
+      .bio-portrait-role { margin-top: 4px; }
+      .bio-stats { gap: 36px; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 22px 24px; }
+      .nav-links {
+        display: none; position: fixed; inset: 0;
+        background: #000; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 36px; z-index: 550;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1rem; }
+      .nav-toggle { display: flex; }
+
+      .home-intro { padding: 72px 24px 60px; }
+      .home-gallery { padding: 0 24px 80px; }
+      .home-gallery-grid { grid-template-columns: 1fr; gap: 8px; }
+      .home-gallery-item { aspect-ratio: 4 / 3; }
+
+      .gallery-page-header { padding: 110px 24px 40px; }
+      .projects-body { padding: 40px 24px 72px; }
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-body { padding: 0 24px 72px; }
+      .masonry { columns: 2; }
+
+      .about-header { padding: 110px 24px 52px; }
+      .about-divider { padding: 0 24px; }
+      .bio-section { padding: 52px 24px 72px; gap: 36px; }
+      .testimonial-section { padding: 64px 24px 80px; }
+
+      .contact-page-header { padding: 110px 24px 40px; }
+      .contact-body { padding: 52px 24px 80px; }
+      .contact-details { grid-template-columns: 1fr; gap: 28px; }
+
+      .lightbox-inner { padding: 64px 16px; }
+      .lightbox-prev { left: 10px; }
+      .lightbox-next { right: 10px; }
+      .lightbox-arrow { width: 42px; height: 42px; }
+
+      .scroll-top-btn { bottom: 24px; right: 24px; }
+
+      footer { padding: 36px 24px; flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .projects-grid { grid-template-columns: 1fr; gap: 2px; }
+      .masonry { columns: 1; }
+      .bio-portrait-wrap { flex-direction: column; align-items: flex-start; }
+      .bio-stats { gap: 28px; }
+      .bio-stat-number { font-size: 2.2rem; }
+      .lightbox-arrow { display: none; }
+    }
+
+    /* iOS safe area (notch / home bar) */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      footer { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+      .scroll-top-btn { bottom: calc(24px + env(safe-area-inset-bottom)); }
+      nav { padding-left: max(24px, env(safe-area-inset-left));
+             padding-right: max(24px, env(safe-area-inset-right)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────── -->
+  <nav>
+    <span class="nav-logo" data-page="home">Karina</span>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a data-page="home"    class="active">Home</a></li>
+      <li><a data-page="gallery"           >Gallery</a></li>
+      <li><a data-page="about"             >About</a></li>
+      <li><a data-page="contact"           >Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       HOME
+  ══════════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-name">Karina</h1>
+        <p class="hero-tagline">Capturing Love Stories</p>
+        <div class="hero-divider"></div>
+      </div>
+      <div class="scroll-cue">
+        <span>Scroll</span>
+        <div class="scroll-cue-line"></div>
+      </div>
+    </section>
+
+    <section class="home-intro">
+      <p class="section-label">About</p>
+      <p>I believe every love story deserves to be told beautifully. Based in New York and available worldwide, I document weddings with a quiet, unobtrusive style — genuine moments, honest emotion, and light that feels like memory.</p>
+    </section>
+
+    <section class="home-gallery">
+      <div class="home-gallery-header">
+        <h2>Selected Work</h2>
+        <button class="view-all-btn" data-page="gallery">View All &rarr;</button>
+      </div>
+      <div class="home-gallery-grid">
+        <div class="home-gallery-item">
+          <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&q=80&auto=format&fit=crop" alt="Wedding couple" loading="lazy" />
+          <div class="home-gallery-item-overlay"></div>
+        </div>
+        <div class="home-gallery-item">
+          <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=80&auto=format&fit=crop" alt="Bride" loading="lazy" />
+          <div class="home-gallery-item-overlay"></div>
+        </div>
+        <div class="home-gallery-item">
+          <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80&auto=format&fit=crop" alt="Ceremony" loading="lazy" />
+          <div class="home-gallery-item-overlay"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       GALLERY
+  ══════════════════════════════════════════ -->
+  <div id="page-gallery" class="page">
+
+    <header class="gallery-page-header">
+      <div class="gallery-page-header-inner">
+        <div>
+          <p class="page-label">Portfolio</p>
+          <h1 class="page-title">Gallery</h1>
+        </div>
+        <span class="page-tagline">Every love story, told in light</span>
+      </div>
+    </header>
+
+    <!-- Projects grid view -->
+    <div id="view-projects" class="gallery-view active">
+      <div class="projects-body">
+        <p class="projects-count">6 Projects</p>
+        <div class="projects-grid" id="projectsGrid">
+
+          <div class="project-card" data-project="0">
+            <img src="https://picsum.photos/seed/karina-p1/800/1066" alt="Sarah & James" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Sarah &amp; James</div>
+              <div class="project-card-meta"><span>Brooklyn, NY</span><span>June 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card" data-project="1">
+            <img src="https://picsum.photos/seed/karina-p2/800/1066" alt="Emma & Michael" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Emma &amp; Michael</div>
+              <div class="project-card-meta"><span>Tuscany, Italy</span><span>September 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card" data-project="2">
+            <img src="https://picsum.photos/seed/karina-p3/800/1066" alt="Olivia & David" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Olivia &amp; David</div>
+              <div class="project-card-meta"><span>Paris, France</span><span>May 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card" data-project="3">
+            <img src="https://picsum.photos/seed/karina-p4/800/1066" alt="Sofia & Lucas" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Sofia &amp; Lucas</div>
+              <div class="project-card-meta"><span>The Hamptons, NY</span><span>August 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card" data-project="4">
+            <img src="https://picsum.photos/seed/karina-p5/800/1066" alt="Ava & Noah" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Ava &amp; Noah</div>
+              <div class="project-card-meta"><span>Vermont</span><span>October 2025</span></div>
+            </div>
+          </div>
+
+          <div class="project-card" data-project="5">
+            <img src="https://picsum.photos/seed/karina-p6/800/1066" alt="Isabella & Liam" loading="lazy" />
+            <div class="project-card-overlay"></div>
+            <div class="project-card-cta"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="project-card-info">
+              <div class="project-card-names">Isabella &amp; Liam</div>
+              <div class="project-card-meta"><span>Amalfi Coast, Italy</span><span>July 2025</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Project detail view -->
+    <div id="view-detail" class="gallery-view">
+      <div class="detail-body">
+        <div class="detail-header">
+          <button class="back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            All Projects
+          </button>
+          <div class="detail-title-wrap">
+            <p class="detail-project-label">Wedding Collection</p>
+            <h2 class="detail-project-names" id="detailNames"></h2>
+            <p class="detail-project-meta" id="detailMeta"></p>
+          </div>
+        </div>
+        <div class="masonry" id="detailMasonry"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       ABOUT
+  ══════════════════════════════════════════ -->
+  <div id="page-about" class="page">
+
+    <div class="about-header">
+      <p class="page-label">The Photographer</p>
+      <h1 class="page-title">About Karina</h1>
+    </div>
+    <div class="about-divider"><hr /></div>
+
+    <section class="bio-section">
+      <div class="bio-portrait-wrap">
+        <img class="bio-portrait" src="https://picsum.photos/seed/karina-portrait/560/560" alt="Karina" />
+        <div>
+          <p class="bio-portrait-name">Karina</p>
+          <p class="bio-portrait-role">Wedding Photographer</p>
+        </div>
+      </div>
+      <div class="bio-text">
+        <p class="bio-intro">I photograph weddings the way I wish mine had been photographed — quietly, honestly, without interruption.</p>
+        <p>I've been a photographer for over a decade, but it was my first wedding — a small ceremony in the Hudson Valley with thirty guests and no DJ — that made me certain this was the work I was meant to do. There's a particular kind of light that exists only on wedding days: softer than any other, charged with something you can't manufacture. My job is simply to be present enough to catch it before it disappears.</p>
+        <p>Based in New York City and available worldwide, I work in a documentary style — observing rather than directing, earning trust rather than demanding it. I believe the photographs that matter most are the ones you didn't know were being taken: a grandmother closing her eyes during the vows, two siblings sharing a look across the room, the groom seeing his bride for the first time. Those are the images I spend my career chasing.</p>
+        <div class="bio-stats">
+          <div><div class="bio-stat-number">11</div><div class="bio-stat-label">Years shooting</div></div>
+          <div><div class="bio-stat-number">340+</div><div class="bio-stat-label">Weddings</div></div>
+          <div><div class="bio-stat-number">24</div><div class="bio-stat-label">Countries</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonial-section">
+      <span class="testimonial-mark">&ldquo;</span>
+      <blockquote class="testimonial-quote">She didn't just photograph our wedding — she gave us back moments we didn't know we were having.</blockquote>
+      <div class="testimonial-attribution">
+        <div class="testimonial-line"></div>
+        <span class="testimonial-name">Emma &amp; Michael</span>
+        <span class="testimonial-event">Tuscany, September 2025</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       CONTACT
+  ══════════════════════════════════════════ -->
+  <div id="page-contact" class="page">
+
+    <header class="contact-page-header">
+      <div class="contact-page-header-inner">
+        <div>
+          <p class="page-label">Get in Touch</p>
+          <h1 class="page-title">Contact</h1>
+        </div>
+        <span class="page-tagline">Let's create something timeless</span>
+      </div>
+    </header>
+
+    <div class="contact-body">
+      <span class="contact-intro-line">Currently accepting bookings for 2026 &amp; beyond.</span>
+      <div><a href="mailto:hello@karina.com" class="contact-email">hello@karina.com</a></div>
+      <div class="contact-details">
+        <div class="contact-detail">
+          <span class="contact-detail-label">Based in</span>
+          <span class="contact-detail-value">New York City</span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">Available</span>
+          <span class="contact-detail-value">Worldwide</span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">Response time</span>
+          <span class="contact-detail-value">Within 48 hours</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Footer ─────────────────────────────── -->
+  <footer>
+    <span class="footer-name">Karina</span>
+    <span class="footer-copy">&copy; 2026 &mdash; All rights reserved</span>
+  </footer>
+
+  <!-- ── Scroll-to-top ──────────────────────── -->
+  <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+  </button>
+
+  <!-- ── Lightbox ───────────────────────────── -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-project-label" id="lightboxLabel"></div>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+    <button class="lightbox-arrow lightbox-prev" id="lightboxPrev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="lightbox-arrow lightbox-next" id="lightboxNext" aria-label="Next">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+  </div>
+
+  <script>
+    // ── Data ──────────────────────────────────────────────
+    const projects = [
+      {
+        names: 'Sarah & James', location: 'Brooklyn, NY', date: 'June 2025',
+        photos: [
+          'https://picsum.photos/seed/sj-01/900/1200','https://picsum.photos/seed/sj-02/900/600',
+          'https://picsum.photos/seed/sj-03/900/1100','https://picsum.photos/seed/sj-04/900/750',
+          'https://picsum.photos/seed/sj-05/900/1050','https://picsum.photos/seed/sj-06/900/680',
+        ]
+      },
+      {
+        names: 'Emma & Michael', location: 'Tuscany, Italy', date: 'September 2025',
+        photos: [
+          'https://picsum.photos/seed/em-01/900/700', 'https://picsum.photos/seed/em-02/900/1150',
+          'https://picsum.photos/seed/em-03/900/800', 'https://picsum.photos/seed/em-04/900/1000',
+          'https://picsum.photos/seed/em-05/900/620', 'https://picsum.photos/seed/em-06/900/950',
+        ]
+      },
+      {
+        names: 'Olivia & David', location: 'Paris, France', date: 'May 2025',
+        photos: [
+          'https://picsum.photos/seed/od-01/900/1100','https://picsum.photos/seed/od-02/900/650',
+          'https://picsum.photos/seed/od-03/900/900', 'https://picsum.photos/seed/od-04/900/1200',
+          'https://picsum.photos/seed/od-05/900/700', 'https://picsum.photos/seed/od-06/900/1050',
+        ]
+      },
+      {
+        names: 'Sofia & Lucas', location: 'The Hamptons, NY', date: 'August 2025',
+        photos: [
+          'https://picsum.photos/seed/sl-01/900/800', 'https://picsum.photos/seed/sl-02/900/1100',
+          'https://picsum.photos/seed/sl-03/900/650', 'https://picsum.photos/seed/sl-04/900/1000',
+          'https://picsum.photos/seed/sl-05/900/900', 'https://picsum.photos/seed/sl-06/900/720',
+        ]
+      },
+      {
+        names: 'Ava & Noah', location: 'Vermont', date: 'October 2025',
+        photos: [
+          'https://picsum.photos/seed/an-01/900/1150','https://picsum.photos/seed/an-02/900/700',
+          'https://picsum.photos/seed/an-03/900/1000','https://picsum.photos/seed/an-04/900/800',
+          'https://picsum.photos/seed/an-05/900/1200','https://picsum.photos/seed/an-06/900/680',
+        ]
+      },
+      {
+        names: 'Isabella & Liam', location: 'Amalfi Coast, Italy', date: 'July 2025',
+        photos: [
+          'https://picsum.photos/seed/il-01/900/900', 'https://picsum.photos/seed/il-02/900/1100',
+          'https://picsum.photos/seed/il-03/900/750', 'https://picsum.photos/seed/il-04/900/1050',
+          'https://picsum.photos/seed/il-05/900/680', 'https://picsum.photos/seed/il-06/900/1200',
+        ]
+      },
+    ];
+
+    // ── Page titles ───────────────────────────────────────
+    const pageTitles = {
+      home:    'Karina',
+      gallery: 'Gallery — Karina',
+      about:   'About — Karina',
+      contact: 'Contact — Karina',
+    };
+
+    // ── Router ────────────────────────────────────────────
+    const PAGES = ['home', 'gallery', 'about', 'contact'];
+    let currentPage = 'home';
+
+    function navigate(page, push = true) {
+      if (!PAGES.includes(page)) page = 'home';
+      if (page === currentPage && push) return;
+
+      document.getElementById('page-' + currentPage).classList.remove('active');
+      if (currentPage === 'gallery') resetGalleryView();
+
+      document.getElementById('page-' + page).classList.add('active');
+      document.title = pageTitles[page];
+      if (page === 'home') triggerHero();
+
+      document.querySelectorAll('[data-page]').forEach(el => {
+        el.classList.toggle('active', el.dataset.page === page);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      if (push) {
+        history.pushState({ page }, '', page === 'home' ? '#' : '#' + page);
+      }
+      currentPage = page;
+    }
+
+    window.addEventListener('popstate', e => navigate(e.state?.page || 'home', false));
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-page]');
+      if (!el) return;
+      e.preventDefault();
+      navigate(el.dataset.page);
+      navLinks.classList.remove('open');
+    });
+
+    (function () {
+      const hash = location.hash.replace('#', '') || 'home';
+      const page = PAGES.includes(hash) ? hash : 'home';
+      history.replaceState({ page }, '', location.hash || '#');
+      document.title = pageTitles[page];
+      if (page !== 'home') navigate(page, false);
+    })();
+
+    // ── Mobile nav ────────────────────────────────────────
+    const navToggle = document.getElementById('navToggle');
+    const navLinks  = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+    // ── Gallery logic ─────────────────────────────────────
+    function resetGalleryView() {
+      document.getElementById('view-detail').classList.remove('active');
+      document.getElementById('view-projects').classList.add('active');
+    }
+
+    function openProjectDetail(index) {
+      const p = projects[index];
+      document.getElementById('detailNames').textContent = p.names;
+      document.getElementById('detailMeta').textContent  = p.location + '  ·  ' + p.date;
+
+      document.getElementById('detailMasonry').innerHTML = p.photos.map((src, i) => `
+        <div class="masonry-item" data-index="${i}" style="transition-delay:${i * 0.07}s">
+          <img src="${src}" alt="${p.names} — photo ${i + 1}" loading="lazy" />
+          <div class="masonry-item-overlay">
+            <div class="expand-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke-width="1.5" d="M15 3h6m0 0v6m0-6L14 10M9 21H3m0 0v-6m0 6l7-7"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('detailMasonry').querySelectorAll('.masonry-item').forEach(item => {
+        item.addEventListener('click', () => openLightbox(parseInt(item.dataset.index), p));
+        item.classList.add('scroll-anim');
+        scrollObserver.observe(item);
+      });
+
+      document.getElementById('view-projects').classList.remove('active');
+      document.getElementById('view-detail').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.getElementById('projectsGrid').querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('click', () => openProjectDetail(parseInt(card.dataset.project)));
+    });
+
+    document.getElementById('backBtn').addEventListener('click', resetGalleryView);
+
+    // ── Lightbox ──────────────────────────────────────────
+    const lightbox  = document.getElementById('lightbox');
+    const lbImg     = document.getElementById('lightboxImg');
+    const lbCounter = document.getElementById('lightboxCounter');
+    const lbLabel   = document.getElementById('lightboxLabel');
+
+    let lbCurrent = 0, lbSources = [];
+
+    function openLightbox(index, project) {
+      lbSources  = project.photos;
+      lbCurrent  = index;
+      lbImg.src  = lbSources[lbCurrent];
+      lbLabel.textContent   = project.names;
+      lbCounter.textContent = (lbCurrent + 1) + ' / ' + lbSources.length;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function lightboxGo(index) {
+      lbCurrent = (index + lbSources.length) % lbSources.length;
+      lbImg.style.opacity = '0'; lbImg.style.transform = 'scale(0.96)';
+      setTimeout(() => {
+        lbImg.src = lbSources[lbCurrent];
+        lbCounter.textContent = (lbCurrent + 1) + ' / ' + lbSources.length;
+        lbImg.style.opacity = '1'; lbImg.style.transform = 'scale(1)';
+      }, 180);
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lbImg.src = ''; }, 350);
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => lightboxGo(lbCurrent - 1));
+    document.getElementById('lightboxNext').addEventListener('click', () => lightboxGo(lbCurrent + 1));
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape')     closeLightbox();
+      if (e.key === 'ArrowLeft')  lightboxGo(lbCurrent - 1);
+      if (e.key === 'ArrowRight') lightboxGo(lbCurrent + 1);
+    });
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    lightbox.addEventListener('touchend', e => {
+      const d = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(d) > 50) d < 0 ? lightboxGo(lbCurrent + 1) : lightboxGo(lbCurrent - 1);
+    }, { passive: true });
+
+    // ── Scroll-to-top ─────────────────────────────────────
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+    scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // ── Hero animation ────────────────────────────────────
+    function triggerHero() {
+      const hero = document.querySelector('.hero');
+      hero.classList.remove('hero-play');
+      void hero.offsetWidth;
+      hero.classList.add('hero-play');
+    }
+
+    // ── Scroll animations ─────────────────────────────────
+    const scrollObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          scrollObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -28px 0px' });
+
+    function observe(selector, delayFn) {
+      document.querySelectorAll(selector).forEach((el, i) => {
+        el.classList.add('scroll-anim');
+        if (delayFn) el.style.transitionDelay = delayFn(i) + 's';
+        scrollObserver.observe(el);
+      });
+    }
+
+    observe('.section-label');
+    observe('.home-intro p');
+    observe('.home-gallery-header');
+    observe('.home-gallery-item', i => i * 0.1);
+    observe('.page-label');
+    observe('.page-title');
+    observe('.page-tagline');
+    observe('.projects-count');
+    observe('.project-card', i => (i % 3) * 0.09);
+    observe('.bio-portrait-wrap');
+    observe('.bio-intro');
+    observe('.bio-text > p', i => i * 0.14);
+    observe('.bio-stats');
+    observe('.testimonial-quote');
+    observe('.testimonial-attribution');
+    observe('.contact-intro-line');
+    observe('.contact-email');
+    observe('.contact-detail', i => i * 0.1);
+
+    triggerHero();
+  </script>
+
+</body>
+</html>

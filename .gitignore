@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS thumbnails / metadata
+Thumbs.db
+ehthumbs.db
+
+# Logs
+*.log
+
+# Local env files
+.env
+.env.local

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Karina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&family=Pinyon+Script&family=DM+Sans:opsz,wght@9..40,300;9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ──────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 60px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 100%);
+    }
+    .nav-logo {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.4rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 40px;
+    }
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; }
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+      z-index: 300;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 24px; height: 1px;
+      background: #fff;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* ── Page Header ──────────────────────────── */
+    .page-header {
+      padding: 148px 60px 56px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .page-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .page-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      opacity: 0.38;
+      margin-bottom: 10px;
+    }
+    .page-title {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    .page-tagline {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.2rem, 2.4vw, 1.9rem);
+      opacity: 0.55;
+      padding-bottom: 6px;
+    }
+
+    /* ── View containers ──────────────────────── */
+    .view {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      position: absolute;
+      width: 100%;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .view.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+      position: relative;
+    }
+
+    /* ── Projects Grid ────────────────────────── */
+    #view-projects {
+      padding: 60px 60px 100px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .projects-count {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.35;
+      margin-bottom: 36px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .project-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .project-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%);
+      transition: transform 0.65s cubic-bezier(0.25,0.46,0.45,0.94),
+                  filter 0.4s ease;
+      display: block;
+    }
+
+    .project-card:hover img {
+      transform: scale(1.06);
+      filter: grayscale(60%);
+    }
+
+    .project-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.1) 55%, transparent 100%);
+      transition: background 0.35s ease;
+    }
+
+    .project-card:hover .project-card-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 55%, transparent 100%);
+    }
+
+    .project-card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 24px;
+    }
+
+    .project-card-names {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .project-card-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .project-card-cta {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .project-card:hover .project-card-cta {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .project-card-cta svg {
+      width: 15px; height: 15px;
+      stroke: #fff;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    /* ── Project Detail ───────────────────────── */
+    #view-detail {
+      padding: 0 60px 100px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .detail-header {
+      padding: 48px 0 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      padding: 0;
+    }
+
+    .back-btn:hover { opacity: 1; }
+
+    .back-btn svg {
+      width: 16px; height: 16px;
+      stroke: #fff;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .detail-title-wrap { text-align: right; }
+
+    .detail-project-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.35;
+      margin-bottom: 6px;
+    }
+
+    .detail-project-names {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .detail-project-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-top: 8px;
+    }
+
+    /* Masonry */
+    .masonry {
+      columns: 3;
+      column-gap: 10px;
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .masonry-item img {
+      width: 100%;
+      display: block;
+      filter: grayscale(100%);
+      transition: transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+    }
+
+    .masonry-item:hover img {
+      transform: scale(1.04);
+      filter: grayscale(65%);
+    }
+
+    .masonry-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      transition: background 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .masonry-item:hover .masonry-item-overlay { background: rgba(0,0,0,0.2); }
+
+    .expand-icon {
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.3s, transform 0.3s;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .expand-icon svg {
+      width: 13px; height: 13px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.5;
+    }
+
+    .masonry-item:hover .expand-icon { opacity: 1; transform: scale(1); }
+
+    /* ── Lightbox ─────────────────────────────── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+
+    .lightbox-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: calc(100vh - 160px);
+      object-fit: contain;
+      filter: grayscale(100%);
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: block;
+    }
+    .lightbox.open .lightbox-img { opacity: 1; transform: scale(1); }
+
+    .lightbox-close {
+      position: fixed;
+      top: 26px; right: 32px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.65;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .lightbox-close:hover { opacity: 1; transform: rotate(90deg); }
+    .lightbox-close svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 1.5; }
+
+    .lightbox-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 50%;
+      width: 52px; height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .lightbox-arrow:hover { opacity: 1; border-color: rgba(255,255,255,0.65); }
+    .lightbox-arrow svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 1.5; fill: none; }
+    .lightbox-prev { left: 24px; }
+    .lightbox-next { right: 24px; }
+
+    .lightbox-counter {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      opacity: 0.38;
+      white-space: nowrap;
+    }
+
+    .lightbox-project-label {
+      position: fixed;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.1rem;
+      opacity: 0.5;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Footer ───────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 44px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-name {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      opacity: 0.3;
+    }
+
+    /* ── Responsive ───────────────────────────── */
+    @media (max-width: 1024px) {
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+      .masonry { columns: 2; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 22px 24px; }
+
+      .nav-links {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #000;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+        z-index: 250;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1rem; }
+      .nav-toggle { display: flex; }
+
+      .page-header { padding: 110px 24px 44px; }
+      #view-projects { padding: 48px 24px 80px; }
+      #view-detail { padding: 0 24px 80px; }
+
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+      .masonry { columns: 2; }
+
+      .lightbox-inner { padding: 64px 16px; }
+      .lightbox-prev { left: 10px; }
+      .lightbox-next { right: 10px; }
+      .lightbox-arrow { width: 42px; height: 42px; }
+
+      footer { padding: 36px 24px; flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .projects-grid { grid-template-columns: 1fr; gap: 2px; }
+      .masonry { columns: 1; }
+      .lightbox-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="index.html" class="nav-logo">Karina</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="gallery.html" class="active">Gallery</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-header-inner">
+      <div>
+        <p class="page-label">Portfolio</p>
+        <h1 class="page-title">Gallery</h1>
+      </div>
+      <span class="page-tagline">Every love story, told in light</span>
+    </div>
+  </header>
+
+  <!-- ── View: Projects ───────────────────────── -->
+  <div id="view-projects" class="view active">
+    <p class="projects-count">6 Projects</p>
+    <div class="projects-grid" id="projectsGrid">
+
+      <div class="project-card" data-project="0">
+        <img src="https://picsum.photos/seed/karina-p1/800/1066" alt="Sarah & James" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Sarah &amp; James</div>
+          <div class="project-card-meta">
+            <span>Brooklyn, NY</span>
+            <span>June 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" data-project="1">
+        <img src="https://picsum.photos/seed/karina-p2/800/1066" alt="Emma & Michael" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Emma &amp; Michael</div>
+          <div class="project-card-meta">
+            <span>Tuscany, Italy</span>
+            <span>September 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" data-project="2">
+        <img src="https://picsum.photos/seed/karina-p3/800/1066" alt="Olivia & David" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Olivia &amp; David</div>
+          <div class="project-card-meta">
+            <span>Paris, France</span>
+            <span>May 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" data-project="3">
+        <img src="https://picsum.photos/seed/karina-p4/800/1066" alt="Sofia & Lucas" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Sofia &amp; Lucas</div>
+          <div class="project-card-meta">
+            <span>The Hamptons, NY</span>
+            <span>August 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" data-project="4">
+        <img src="https://picsum.photos/seed/karina-p5/800/1066" alt="Ava & Noah" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Ava &amp; Noah</div>
+          <div class="project-card-meta">
+            <span>Vermont</span>
+            <span>October 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" data-project="5">
+        <img src="https://picsum.photos/seed/karina-p6/800/1066" alt="Isabella & Liam" loading="lazy" />
+        <div class="project-card-overlay"></div>
+        <div class="project-card-cta">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="project-card-info">
+          <div class="project-card-names">Isabella &amp; Liam</div>
+          <div class="project-card-meta">
+            <span>Amalfi Coast, Italy</span>
+            <span>July 2025</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── View: Project Detail ─────────────────── -->
+  <div id="view-detail" class="view">
+    <div class="detail-header">
+      <button class="back-btn" id="backBtn">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        All Projects
+      </button>
+      <div class="detail-title-wrap">
+        <p class="detail-project-label">Wedding Collection</p>
+        <h2 class="detail-project-names" id="detailNames"></h2>
+        <p class="detail-project-meta" id="detailMeta"></p>
+      </div>
+    </div>
+    <div class="masonry" id="detailMasonry"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-name">Karina</span>
+    <span class="footer-copy">&copy; 2026 &mdash; All rights reserved</span>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-project-label" id="lightboxLabel"></div>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+    <button class="lightbox-arrow lightbox-prev" id="lightboxPrev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="lightbox-arrow lightbox-next" id="lightboxNext" aria-label="Next">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+  </div>
+
+  <script>
+    // ── Data ──────────────────────────────────────────────
+    const projects = [
+      {
+        names: 'Sarah & James',
+        location: 'Brooklyn, NY',
+        date: 'June 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/sj-01/900/1200', h: 1200 },
+          { src: 'https://picsum.photos/seed/sj-02/900/600',  h: 600  },
+          { src: 'https://picsum.photos/seed/sj-03/900/1100', h: 1100 },
+          { src: 'https://picsum.photos/seed/sj-04/900/750',  h: 750  },
+          { src: 'https://picsum.photos/seed/sj-05/900/1050', h: 1050 },
+          { src: 'https://picsum.photos/seed/sj-06/900/680',  h: 680  },
+        ]
+      },
+      {
+        names: 'Emma & Michael',
+        location: 'Tuscany, Italy',
+        date: 'September 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/em-01/900/700',  h: 700  },
+          { src: 'https://picsum.photos/seed/em-02/900/1150', h: 1150 },
+          { src: 'https://picsum.photos/seed/em-03/900/800',  h: 800  },
+          { src: 'https://picsum.photos/seed/em-04/900/1000', h: 1000 },
+          { src: 'https://picsum.photos/seed/em-05/900/620',  h: 620  },
+          { src: 'https://picsum.photos/seed/em-06/900/950',  h: 950  },
+        ]
+      },
+      {
+        names: 'Olivia & David',
+        location: 'Paris, France',
+        date: 'May 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/od-01/900/1100', h: 1100 },
+          { src: 'https://picsum.photos/seed/od-02/900/650',  h: 650  },
+          { src: 'https://picsum.photos/seed/od-03/900/900',  h: 900  },
+          { src: 'https://picsum.photos/seed/od-04/900/1200', h: 1200 },
+          { src: 'https://picsum.photos/seed/od-05/900/700',  h: 700  },
+          { src: 'https://picsum.photos/seed/od-06/900/1050', h: 1050 },
+        ]
+      },
+      {
+        names: 'Sofia & Lucas',
+        location: 'The Hamptons, NY',
+        date: 'August 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/sl-01/900/800',  h: 800  },
+          { src: 'https://picsum.photos/seed/sl-02/900/1100', h: 1100 },
+          { src: 'https://picsum.photos/seed/sl-03/900/650',  h: 650  },
+          { src: 'https://picsum.photos/seed/sl-04/900/1000', h: 1000 },
+          { src: 'https://picsum.photos/seed/sl-05/900/900',  h: 900  },
+          { src: 'https://picsum.photos/seed/sl-06/900/720',  h: 720  },
+        ]
+      },
+      {
+        names: 'Ava & Noah',
+        location: 'Vermont',
+        date: 'October 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/an-01/900/1150', h: 1150 },
+          { src: 'https://picsum.photos/seed/an-02/900/700',  h: 700  },
+          { src: 'https://picsum.photos/seed/an-03/900/1000', h: 1000 },
+          { src: 'https://picsum.photos/seed/an-04/900/800',  h: 800  },
+          { src: 'https://picsum.photos/seed/an-05/900/1200', h: 1200 },
+          { src: 'https://picsum.photos/seed/an-06/900/680',  h: 680  },
+        ]
+      },
+      {
+        names: 'Isabella & Liam',
+        location: 'Amalfi Coast, Italy',
+        date: 'July 2025',
+        photos: [
+          { src: 'https://picsum.photos/seed/il-01/900/900',  h: 900  },
+          { src: 'https://picsum.photos/seed/il-02/900/1100', h: 1100 },
+          { src: 'https://picsum.photos/seed/il-03/900/750',  h: 750  },
+          { src: 'https://picsum.photos/seed/il-04/900/1050', h: 1050 },
+          { src: 'https://picsum.photos/seed/il-05/900/680',  h: 680  },
+          { src: 'https://picsum.photos/seed/il-06/900/1200', h: 1200 },
+        ]
+      },
+    ];
+
+    // ── Nav ───────────────────────────────────────────────
+    const navToggle = document.getElementById('navToggle');
+    const navLinks  = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    // ── View switching ────────────────────────────────────
+    const viewProjects = document.getElementById('view-projects');
+    const viewDetail   = document.getElementById('view-detail');
+    const detailNames  = document.getElementById('detailNames');
+    const detailMeta   = document.getElementById('detailMeta');
+    const detailMasonry = document.getElementById('detailMasonry');
+    const backBtn      = document.getElementById('backBtn');
+
+    let activeProject = null;
+
+    function showProjectsView() {
+      viewDetail.classList.remove('active');
+      viewProjects.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      activeProject = null;
+    }
+
+    function showDetailView(index) {
+      const p = projects[index];
+      activeProject = p;
+
+      detailNames.textContent = p.names;
+      detailMeta.textContent  = `${p.location}  ·  ${p.date}`;
+
+      // Build masonry items
+      detailMasonry.innerHTML = p.photos.map((photo, i) => `
+        <div class="masonry-item" data-index="${i}">
+          <img src="${photo.src}" alt="${p.names} — photo ${i + 1}" loading="lazy" />
+          <div class="masonry-item-overlay">
+            <div class="expand-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke-width="1.5" d="M15 3h6m0 0v6m0-6L14 10M9 21H3m0 0v-6m0 6l7-7"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Attach lightbox listeners
+      detailMasonry.querySelectorAll('.masonry-item').forEach(item => {
+        item.addEventListener('click', () => {
+          openLightbox(parseInt(item.dataset.index), p);
+        });
+      });
+
+      viewProjects.classList.remove('active');
+      viewDetail.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('projectsGrid').querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('click', () => showDetailView(parseInt(card.dataset.project)));
+    });
+
+    backBtn.addEventListener('click', showProjectsView);
+
+    // ── Lightbox ──────────────────────────────────────────
+    const lightbox    = document.getElementById('lightbox');
+    const lbImg       = document.getElementById('lightboxImg');
+    const lbCounter   = document.getElementById('lightboxCounter');
+    const lbLabel     = document.getElementById('lightboxLabel');
+    const lbClose     = document.getElementById('lightboxClose');
+    const lbPrev      = document.getElementById('lightboxPrev');
+    const lbNext      = document.getElementById('lightboxNext');
+
+    let lbCurrent = 0;
+    let lbSources = [];
+    let lbProjectName = '';
+
+    function openLightbox(index, project) {
+      lbSources     = project.photos.map(p => p.src);
+      lbProjectName = project.names;
+      lbCurrent     = index;
+
+      lbImg.src          = lbSources[lbCurrent];
+      lbLabel.textContent = lbProjectName;
+      lbCounter.textContent = `${lbCurrent + 1} / ${lbSources.length}`;
+
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showLightboxImage(index) {
+      lbCurrent = (index + lbSources.length) % lbSources.length;
+      lbImg.style.opacity   = '0';
+      lbImg.style.transform = 'scale(0.96)';
+      setTimeout(() => {
+        lbImg.src = lbSources[lbCurrent];
+        lbCounter.textContent = `${lbCurrent + 1} / ${lbSources.length}`;
+        lbImg.style.opacity   = '1';
+        lbImg.style.transform = 'scale(1)';
+      }, 180);
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lbImg.src = ''; }, 350);
+    }
+
+    lbClose.addEventListener('click', closeLightbox);
+    lbPrev.addEventListener('click',  () => showLightboxImage(lbCurrent - 1));
+    lbNext.addEventListener('click',  () => showLightboxImage(lbCurrent + 1));
+
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeLightbox();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape')     closeLightbox();
+      if (e.key === 'ArrowLeft')  showLightboxImage(lbCurrent - 1);
+      if (e.key === 'ArrowRight') showLightboxImage(lbCurrent + 1);
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    lightbox.addEventListener('touchend', e => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(delta) > 50) delta < 0 ? showLightboxImage(lbCurrent + 1) : showLightboxImage(lbCurrent - 1);
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
